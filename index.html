@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LMS of Kalpana | Modern Study & Course Management Platform</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Canvas Confetti for Achievements -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- PDF.js for rendering PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="dark-theme">
+  <div id="app" class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h2>LMS of <span>Kalpana</span></h2>
+          <span class="brand-tag">Study Hub v2.5</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="courses">
+          <i class="fa-solid fa-book-bookmark"></i>
+          <span>My Courses</span>
+          <span class="nav-badge" id="courses-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <i class="fa-solid fa-square-poll-vertical"></i>
+          <span>Progress & Analytics</span>
+        </button>
+        <button class="nav-item" data-view="timer">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Focus Timer</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-action">
+        <button class="btn btn-primary btn-block" id="btn-open-add-course">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>Add Course / Material</span>
+        </button>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="user-profile">
+        <div class="user-avatar">
+          <img src="./kalpana-profile.jpg" alt="Kalpana Avatar">
+          <span class="online-indicator"></span>
+        </div>
+        <div class="user-info">
+          <h4>Kalpana</h4>
+          <span class="user-role">Student Account</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="search-container">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="global-search" placeholder="Search courses, lessons, PDFs, presentations...">
+        </div>
+
+        <div class="topbar-actions">
+          <div class="quick-stat-pill" title="Daily Study Streak">
+            <i class="fa-solid fa-fire fire-icon"></i>
+            <span id="streak-days">7 Days Streak</span>
+          </div>
+
+          <button class="icon-btn" id="btn-notifications" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <span class="dot-indicator"></span>
+          </button>
+
+          <button class="btn btn-outline btn-sm" id="btn-quick-material">
+            <i class="fa-solid fa-file-circle-plus"></i>
+            <span>Add Material</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <div class="content-body">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Welcome Banner -->
+          <div class="hero-banner">
+            <div class="hero-text">
+              <div class="uni-tag mb-2" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.12); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.15);">
+                <i class="fa-solid fa-university" style="color: #FBBF24;"></i> University of Colombo
+              </div>
+              <h1>Ayubowan & Welcome back, <span class="highlight">Kalpana</span>! 👋</h1>
+              <p>You have completed <strong id="hero-completed-count">0</strong> study materials this week. Stay focused and keep achieving your goals!</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" id="btn-resume-last">
+                  <i class="fa-solid fa-circle-play"></i> Continue Last Course
+                </button>
+                <button class="btn btn-glass" data-view="courses">
+                  <i class="fa-solid fa-folder-open"></i> Browse All Courses
+                </button>
+              </div>
+            </div>
+            <div class="hero-graphic">
+              <div class="stat-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" class="ring-bg"/>
+                  <circle cx="50" cy="50" r="42" class="ring-progress" id="hero-progress-ring" style="stroke-dashoffset: 80;"/>
+                </svg>
+                <div class="ring-text">
+                  <span id="hero-overall-percent">0%</span>
+                  <small>Overall</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Overview Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon purple"><i class="fa-solid fa-book-open"></i></div>
+              <div class="stat-details">
+                <span class="stat-value" id="stat-total-courses">0</span>
+                <span class="stat-label">Active Courses</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon emerald"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="stat-details">
+                <span class="stat-value" id="stat-completed-materials">0</span>
+                <span class="stat-label">Materials Completed</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon cyan"><i class="fa-solid fa-clock"></i></div>
+              <div class="stat-details">
+                <span class="stat-value" id="stat-time-spent">0.0 hrs</span>
+                <span class="stat-label">Study Time Recorded</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon amber"><i class="fa-solid fa-cubes"></i></div>
+              <div class="stat-details">
+                <span class="stat-value" id="stat-total-materials">0</span>
+                <span class="stat-label">Total Study Files</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent & In Progress Courses Section -->
+          <div class="section-header">
+            <h3><i class="fa-solid fa-bolt"></i> Jump Back In</h3>
+            <button class="link-btn" data-view="courses">View All Courses <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+          <div class="course-cards-grid" id="dashboard-recent-courses">
+            <!-- Dynamic course cards inserted via JS -->
+          </div>
+
+          <!-- Quick Study Tools & Material Types Grid -->
+          <div class="dashboard-bottom-grid">
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h4><i class="fa-solid fa-shapes"></i> Materials by Type</h4>
+              </div>
+              <div class="material-type-badges">
+                <div class="type-pill pdf"><i class="fa-solid fa-file-pdf"></i> PDF Documents <span id="count-pdf">0</span></div>
+                <div class="type-pill ppt"><i class="fa-solid fa-file-powerpoint"></i> Presentations <span id="count-ppt">0</span></div>
+                <div class="type-pill img"><i class="fa-solid fa-file-image"></i> Images & Diagrams <span id="count-img">0</span></div>
+                <div class="type-pill video"><i class="fa-solid fa-video"></i> Video Lectures <span id="count-video">0</span></div>
+                <div class="type-pill note"><i class="fa-solid fa-file-lines"></i> Study Notes <span id="count-note">0</span></div>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h4><i class="fa-solid fa-stopwatch"></i> Quick Focus Session</h4>
+              </div>
+              <div class="quick-timer-preview">
+                <div class="mini-clock-display" id="dash-clock">25:00</div>
+                <div class="quick-timer-ctrls">
+                  <button class="btn btn-sm btn-primary" id="btn-quick-start-timer"><i class="fa-solid fa-play"></i> Start 25m Focus</button>
+                  <button class="btn btn-sm btn-outline" data-view="timer">Full Timer View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- 2. MY COURSES VIEW -->
+        <section id="view-courses" class="view-section">
+          <div class="page-title-row">
+            <div>
+              <h2>Course Catalog & Study Materials</h2>
+              <p>Explore your subjects, view lesson slides, read PDFs, and track completion.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-create-course-main">
+              <i class="fa-solid fa-folder-plus"></i> Create New Course
+            </button>
+          </div>
+
+          <!-- Category Filters -->
+          <div class="category-filter-bar" id="category-filters">
+            <button class="filter-chip active" data-category="all">All Courses (9)</button>
+            <button class="filter-chip" data-category="Biology & Health">Biology & Health</button>
+            <button class="filter-chip" data-category="Chemistry">Chemistry</button>
+            <button class="filter-chip" data-category="Mathematics">Mathematics</button>
+            <button class="filter-chip" data-category="Physics & Nuclear Science">Physics & Nuclear Science</button>
+            <button class="filter-chip" data-category="Zoology & Biology">Zoology & Biology</button>
+          </div>
+
+          <!-- Courses Grid -->
+          <div class="course-cards-grid full-grid" id="all-courses-grid">
+            <!-- Dynamic course cards inserted via JS -->
+          </div>
+        </section>
+
+
+        <!-- 3. COURSE DETAIL VIEW (SINGLE COURSE) -->
+        <section id="view-course-detail" class="view-section">
+          <button class="back-link" id="btn-back-to-courses"><i class="fa-solid fa-arrow-left"></i> Back to Courses</button>
+          
+          <div class="course-detail-header" id="course-detail-header">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="course-detail-body">
+            <div class="modules-container" id="course-modules-list">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Course Sidebar Summary & Notes -->
+            <div class="course-detail-sidebar">
+              <div class="glass-panel">
+                <h4><i class="fa-solid fa-bullseye"></i> Course Progress</h4>
+                <div class="progress-box">
+                  <div class="progress-bar-large">
+                    <div class="progress-fill" id="detail-progress-fill" style="width: 0%;"></div>
+                  </div>
+                  <div class="progress-labels">
+                    <span id="detail-completed-ratio">0/0 completed</span>
+                    <strong id="detail-percent">0%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-panel">
+                <div class="panel-header">
+                  <h4><i class="fa-solid fa-plus"></i> Add Lesson / File</h4>
+                </div>
+                <p class="text-sm">Upload or link a new PDF, presentation file, image, or video to this course.</p>
+                <button class="btn btn-outline btn-block mt-2" id="btn-add-material-to-current">
+                  <i class="fa-solid fa-file-circle-plus"></i> Add Material to Course
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 4. PROGRESS & ANALYTICS VIEW -->
+        <section id="view-analytics" class="view-section">
+          <div class="page-title-row">
+            <div>
+              <h2>Study Analytics & Progress Reports</h2>
+              <p>Track performance, study duration per course, and milestone achievements.</p>
+            </div>
+          </div>
+
+          <div class="analytics-charts-grid">
+            <div class="glass-panel chart-panel">
+              <h4><i class="fa-solid fa-chart-column"></i> Study Time per Subject (Hours)</h4>
+              <div class="chart-wrapper">
+                <canvas id="chart-subject-hours"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-panel chart-panel">
+              <h4><i class="fa-solid fa-chart-pie"></i> Course Completion Rates</h4>
+              <div class="chart-wrapper">
+                <canvas id="chart-completion-rates"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completion Table -->
+          <div class="glass-panel mt-4">
+            <div class="panel-header">
+              <h4><i class="fa-solid fa-list-check"></i> Course Breakdown Table</h4>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Course Title</th>
+                    <th>Category</th>
+                    <th>Materials Count</th>
+                    <th>Completed</th>
+                    <th>Progress</th>
+                    <th>Time Spent</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-table-body">
+                  <!-- Dynamic JS rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 5. FOCUS TIMER VIEW -->
+        <section id="view-timer" class="view-section">
+          <div class="timer-wrapper glass-panel">
+            <h2><i class="fa-solid fa-stopwatch"></i> Kalpana's Focus & Study Timer</h2>
+            <p>Use the Pomodoro technique to boost focus while studying your course materials.</p>
+
+            <div class="timer-mode-selector">
+              <button class="mode-btn active" data-time="1500">25m Pomodoro</button>
+              <button class="mode-btn" data-time="300">5m Short Break</button>
+              <button class="mode-btn" data-time="900">15m Long Break</button>
+              <button class="mode-btn" data-time="3600">60m Deep Work</button>
+            </div>
+
+            <div class="timer-circle-container">
+              <svg viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="90" class="timer-bg"/>
+                <circle cx="100" cy="100" r="90" class="timer-progress" id="timer-ring"/>
+              </svg>
+              <div class="timer-text-display" id="timer-display">25:00</div>
+            </div>
+
+            <div class="timer-controls-row">
+              <button class="btn btn-primary btn-lg" id="btn-timer-toggle"><i class="fa-solid fa-play"></i> Start Session</button>
+              <button class="btn btn-outline btn-lg" id="btn-timer-reset"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+            </div>
+
+            <div class="timer-course-assign">
+              <label for="timer-course-select"><i class="fa-solid fa-book"></i> Log Study Time To Course:</label>
+              <select id="timer-course-select" class="form-select">
+                <!-- Loaded via JS -->
+              </select>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MATERIAL READER MODAL (PDF / PRESENTATION / IMAGE / VIDEO / NOTES) -->
+  <div class="modal-overlay" id="modal-reader">
+    <div class="modal-container reader-modal">
+      <div class="reader-header">
+        <div class="reader-title-area">
+          <span class="type-badge" id="reader-type-badge"><i class="fa-solid fa-file"></i> Material</span>
+          <h3 id="reader-material-title">Lesson Title</h3>
+          <span class="course-tag" id="reader-course-tag">Course Name</span>
+        </div>
+        <div class="reader-header-actions">
+          <button class="btn btn-sm btn-emerald" id="btn-toggle-complete-material">
+            <i class="fa-solid fa-circle-check"></i> <span id="reader-complete-btn-text">Mark Completed</span>
+          </button>
+          <button class="icon-btn modal-close" id="btn-close-reader"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="reader-content-layout">
+        <!-- Main Viewer Container -->
+        <div class="viewer-container" id="viewer-container">
+          
+          <!-- PDF VIEWER CONTAINER -->
+          <div id="pdf-viewer-box" class="material-box hide">
+            <div class="viewer-toolbar">
+              <button class="btn-tool" id="pdf-prev"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+              <span>Page <span id="pdf-page-num">1</span> / <span id="pdf-page-count">1</span></span>
+              <button class="btn-tool" id="pdf-next">Next <i class="fa-solid fa-chevron-right"></i></button>
+              <div class="tool-sep"></div>
+              <button class="btn-tool" id="pdf-zoom-in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+              <button class="btn-tool" id="pdf-zoom-out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+              <a href="#" target="_blank" class="btn-tool" id="pdf-download-link"><i class="fa-solid fa-arrow-down-to-line"></i> Open Original</a>
+            </div>
+            <div class="pdf-canvas-wrapper">
+              <canvas id="pdf-render-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- PRESENTATION / SLIDE VIEWER CONTAINER -->
+          <div id="slide-viewer-box" class="material-box hide">
+            <div class="slide-stage" id="slide-stage">
+              <img src="" id="slide-image" alt="Slide Image">
+              <div class="slide-caption-overlay" id="slide-caption">Slide Title</div>
+            </div>
+            <div class="slide-controls">
+              <button class="btn btn-outline" id="slide-prev"><i class="fa-solid fa-chevron-left"></i> Prev Slide</button>
+              <span class="slide-indicator">Slide <strong id="slide-current">1</strong> of <strong id="slide-total">1</strong></span>
+              <button class="btn btn-outline" id="slide-next">Next Slide <i class="fa-solid fa-chevron-right"></i></button>
+              <button class="btn btn-primary" id="btn-fullscreen-slide"><i class="fa-solid fa-expand"></i> Presentation Mode</button>
+            </div>
+            <div class="slide-thumbnails-strip" id="slide-thumbnails">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- IMAGE VIEWER CONTAINER -->
+          <div id="image-viewer-box" class="material-box hide">
+            <div class="image-viewer-stage">
+              <img src="" id="material-img-element" alt="Study Diagram">
+            </div>
+            <div class="image-caption" id="image-caption-text">Visual Study Guide</div>
+          </div>
+
+          <!-- VIDEO VIEWER CONTAINER -->
+          <div id="video-viewer-box" class="material-box hide">
+            <div class="video-wrapper" id="video-wrapper">
+              <!-- Video / iframe rendered via JS -->
+            </div>
+          </div>
+
+          <!-- TEXT / NOTES VIEWER CONTAINER -->
+          <div id="text-viewer-box" class="material-box hide">
+            <div class="notes-formatted-body" id="text-formatted-content">
+              <!-- Rendered markdown/formatted text -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side Note Taking Drawer for Kalpana -->
+        <div class="notes-drawer">
+          <div class="notes-drawer-header">
+            <h4><i class="fa-solid fa-pen-to-square"></i> Kalpana's Study Notes</h4>
+            <span class="save-status" id="note-save-status"><i class="fa-solid fa-cloud-arrow-up"></i> Auto-saved</span>
+          </div>
+          <textarea id="material-personal-notes" placeholder="Write key takeaways, equations, or exam summaries for this lesson here..."></textarea>
+          <div class="notes-footer">
+            <small>Notes are automatically saved to your browser storage.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ADD COURSE & CONTENT MODAL -->
+  <div class="modal-overlay" id="modal-add-course">
+    <div class="modal-container form-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-folder-plus"></i> Add New Course & Study Materials</h3>
+        <button class="icon-btn modal-close" id="btn-close-add-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="tab-new-course">1. Create New Course</button>
+        <button class="tab-btn" data-tab="tab-new-material">2. Add Material to Existing Course</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Tab 1: New Course Form -->
+        <form id="form-create-course" class="tab-content active">
+          <div class="form-group">
+            <label for="course-title">Course Title *</label>
+            <input type="text" id="course-title" class="form-control" placeholder="e.g., Advanced Mathematics & Calculus" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="course-category">Category</label>
+              <select id="course-category" class="form-control">
+                <option value="Web Development">Web Development</option>
+                <option value="Data Science & AI">Data Science & AI</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="Biology & Health">Biology & Health</option>
+                <option value="Custom">Custom / General</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="course-hours">Estimated Hours</label>
+              <input type="number" id="course-hours" class="form-control" placeholder="15" value="10" min="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="course-description">Course Description</label>
+            <textarea id="course-description" class="form-control" rows="3" placeholder="Brief overview of what this course covers..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="course-cover-url">Cover Image URL (Optional)</label>
+            <input type="url" id="course-cover-url" class="form-control" placeholder="https://images.unsplash.com/photo-...">
+            <small class="form-hint">Leave blank to use a vibrant default gradient theme.</small>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline modal-close">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Create Course</button>
+          </div>
+        </form>
+
+
+        <!-- Tab 2: New Material Form -->
+        <form id="form-add-material" class="tab-content">
+          <div class="form-group">
+            <label for="material-course-select">Select Course *</label>
+            <select id="material-course-select" class="form-control" required>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="material-module-name">Module / Section Name</label>
+              <input type="text" id="material-module-name" class="form-control" placeholder="e.g. Module 1: Introduction" value="Module 1: General Materials">
+            </div>
+
+            <div class="form-group">
+              <label for="material-type">Material Type *</label>
+              <select id="material-type" class="form-control" required>
+                <option value="pdf">📄 PDF Document</option>
+                <option value="presentation">📊 Presentation / Slide Deck</option>
+                <option value="image">🖼️ Image / Diagram</option>
+                <option value="video">📹 Video Lecture (YouTube / Embed)</option>
+                <option value="notes">📝 Rich Text Study Notes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="material-title">Material / Lesson Title *</label>
+            <input type="text" id="material-title" class="form-control" placeholder="e.g. Chapter 1 Slide Deck" required>
+          </div>
+
+          <!-- Dynamic fields depending on Material Type -->
+          <div class="form-group" id="group-material-url">
+            <label for="material-url">File Link / URL / Embed Source</label>
+            <input type="text" id="material-url" class="form-control" placeholder="Enter file URL (e.g. https://... or sample link)">
+            <small class="form-hint">For PDFs/Images/Videos enter direct link or embed URL. You can also upload a file below!</small>
+          </div>
+
+          <div class="form-group" id="group-material-file-upload">
+            <label for="material-file-input">Or Pick Local File (PDF/Image)</label>
+            <input type="file" id="material-file-input" class="form-control" accept=".pdf,image/*">
+          </div>
+
+          <div class="form-group hide" id="group-material-text-body">
+            <label for="material-text-body">Lesson Content / Notes Text</label>
+            <textarea id="material-text-body" class="form-control" rows="5" placeholder="Write or paste your study notes, formulas, or summaries..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="material-duration">Estimated Reading/Watch Time (mins)</label>
+              <input type="number" id="material-duration" class="form-control" value="15" min="1">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline modal-close">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i> Add Material</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/data.js"></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
